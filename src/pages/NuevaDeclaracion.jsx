@@ -14,6 +14,7 @@ export default function NuevaDeclaracion() {
   const [anonima, setAnonima] = useState(false);
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [otro, setOtro] = useState("");
 
   useEffect(() => {
     getDocs(collection(db, "usuarios"))
@@ -25,8 +26,9 @@ export default function NuevaDeclaracion() {
     e.preventDefault();
     setError("");
 
-    if (!destinatario) {
-      setError("Elige un destinatario.");
+    const destinatarioFinal = destinatario === "OTRO" ? otro.trim() : destinatario;
+    if (!destinatarioFinal) {
+      setError(destinatario === "OTRO" ? "Escribe el nombre de tu crush." : "Elige un destinatario.");
       return;
     }
     if (!cuerpo.trim()) {
@@ -37,12 +39,11 @@ export default function NuevaDeclaracion() {
     setEnviando(true);
     try {
       await addDoc(collection(db, "declaraciones"), {
-        // Si es anónima no se guarda quién la escribió
         autorUid: anonima ? null : user.uid,
         autorUsuario: anonima ? null : perfil?.usuario ?? null,
         anonima,
         publica,
-        destinatario,
+        destinatario: destinatarioFinal,
         cuerpo: cuerpo.trim(),
         fecha: serverTimestamp(),
       });
@@ -66,8 +67,18 @@ export default function NuevaDeclaracion() {
                 {u.nombre} {u.apellido} (@{u.usuario})
               </option>
             ))}
+            <option value="OTRO">OTRO</option>
           </select>
         </label>
+        {destinatario === "OTRO" && (
+          <input
+            placeholder="Escribe el nombre de tu crush"
+            maxLength={60}
+            value={otro}
+            onChange={(e) => setOtro(e.target.value)}
+          />
+        )}
+
 
         <label>
           Tu declaración
