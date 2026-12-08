@@ -16,6 +16,7 @@ export default function Navbar() {
       <div className="nav-links">
         {user ? (
           <>
+            <Link to="/nueva">💌 Nueva declaración</Link>
             <span>@{perfil?.usuario}</span>
             <button onClick={salir}>Cerrar sesión</button>
           </>
